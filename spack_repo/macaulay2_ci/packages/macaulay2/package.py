@@ -41,48 +41,24 @@ class Macaulay2(BuiltinMacaulay2):
     # concretize gfan differently and miss the build cache.
     depends_on("gfan@0.8beta:", type=("build", "run"), when="@1.26.06:")
 
-    # Not yet upstream.  M2's configure rejects GNU make 3.81 and requires GNU
-    # tar.  macOS ships make 3.81 and bsdtar, and `spack external find`
-    # registers that make as gmake, so without a version spack uses it.
-    # (spack's tar is GNU tar and only detects GNU tar as an external.)
-    depends_on("gmake@4:", type="build")
-    depends_on("tar", type="build")
-
     # Not yet upstream.  M2's configure requires OpenMP, which apple-clang
     # only provides through `-Xpreprocessor -fopenmp -lomp` with libomp on the
     # include and link paths -- and the compiler wrapper only adds those for
     # direct dependencies.
     depends_on("llvm-openmp", when="%apple-clang")
 
-    # Upstream after 1.26.06 (M2 commit d511211037).  Run M2's Fortran library
-    # probes before anything is added to LIBS.  The probe links with -v, which
-    # spack's compiler wrapper passes through without its search paths, so
-    # with LIBS already full the link fails and autoconf scrapes the linker's
-    # errors into FLIBS (M2 issue #4074).  Builtin works around that by
-    # hard-coding FLIBS and FCLIBS to "-lgfortran -lm" instead, which only
-    # links where the C compiler is the gcc that provides gfortran: apple-clang
-    # can't find libgfortran.
-    patch("fortran-probe-1.26.06.patch", when="@1.26.06")
+    # A git checkout has no generated M2/configure.
+    depends_on("autoconf", type="build", when="@develop")
+    depends_on("automake", type="build", when="@develop")
+    depends_on("libtool", type="build", when="@develop")
 
-    # Both a git checkout, which has no generated M2/configure, and the patch
-    # above need configure regenerated.  For 1.26.06 that also drops builtin's
-    # allow-older-gfan.patch from configure, which only matters for gfan
-    # older than the 0.8beta required above.
-    depends_on("autoconf", type="build")
-    depends_on("automake", type="build")
-    depends_on("libtool", type="build")
-
+    @when("@develop")
     def autoreconf(self, spec, prefix):
         with working_dir(join_path(self.stage.source_path, "M2")):
             Executable("./autogen.sh")()
 
     def configure_args(self):
-        # Let the probes find the Fortran libraries themselves.
-        args = [
-            arg
-            for arg in super().configure_args()
-            if not arg.startswith(("FLIBS=", "FCLIBS="))
-        ]
+        args = super().configure_args()
         if self.spec.satisfies("@develop"):
             # builtin passes --enable-documentation=download, which fetches
             # Macaulay2-docs-$(PACKAGE_VERSION).tar.gz.  That tarball is only
@@ -96,3 +72,14 @@ class Macaulay2(BuiltinMacaulay2):
             if self.spec.satisfies("~doc"):
                 args.append("--enable-documentation=no")
         return args
+
+
+# Drop builtin's allow-older-gfan.patch, which only lets M2 accept gfan older
+# than the 0.8beta required above.  Its condition, "@1.26.06:", takes in
+# develop as well (spack sorts branch versions above numeric ones), and there
+# it would fail outright: it edits M2/configure, which a git checkout doesn't
+# have.  There is no directive for withdrawing an inherited patch, but a
+# subclass gets its own copy of the patches dict.  Builtin drops the patch
+# once spack-packages#6090 merges, and this then fails loudly with a KeyError:
+# delete it along with the gfan overlay.
+del Macaulay2.patches[Spec("@1.26.06:")]
