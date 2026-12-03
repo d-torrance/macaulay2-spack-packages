@@ -187,7 +187,7 @@ jobs:
           # so it generates no examples; the development build has no docs to
           # download and so builds them, which runs every example in every
           # package.  That's where most functional problems turn up.
-          - macaulay2@1.26.06
+          - macaulay2@1.26.11
           - macaulay2@develop
     steps:
       - uses: actions/checkout@v5
@@ -306,7 +306,7 @@ jobs:
       fail-fast: false
       matrix:
         spec:
-          - macaulay2@1.26.06
+          - macaulay2@1.26.11
           - macaulay2@develop
     steps:
       - uses: actions/checkout@v5

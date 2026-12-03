@@ -87,9 +87,9 @@ Every job builds both the latest release and Macaulay2's `development`
 branch.  The package recipes left here, in [`spack_repo/macaulay2_ci`](spack_repo/macaulay2_ci), are small overlays
 that subclass the builtin ones and add what CI needs ahead of upstream: a
 `develop` version of `macaulay2`, which builtin has no reason to carry, plus
-fixes still under review upstream: a `gfan` that builds on macOS
-([spack-packages#6090]) and a `macaulay2` that carries several macOS fixes
-not yet upstream.  Each is meant to be deleted the moment upstream can do
-without it; once they're all gone this repo will contain nothing but CI.
+fixes not yet upstream: a `gfan` that builds on macOS ([spack-packages#6090])
+and libomp for `macaulay2` on apple-clang.  Each is meant to be deleted the
+moment upstream can do without it; once they're all gone this repo will
+contain nothing but CI.
 
 [spack-packages#6090]: https://github.com/spack/spack-packages/pull/6090
