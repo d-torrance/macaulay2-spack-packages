@@ -41,12 +41,6 @@ class Macaulay2(BuiltinMacaulay2):
     # concretize gfan differently and miss the build cache.
     depends_on("gfan@0.8beta:", type=("build", "run"), when="@1.26.06:")
 
-    # Until spack-packages#8112 merges.  M2's configure requires OpenMP, which
-    # apple-clang only provides through `-Xpreprocessor -fopenmp -lomp` with
-    # libomp on the include and link paths -- and the compiler wrapper only
-    # adds those for direct dependencies.
-    depends_on("llvm-openmp", when="%apple-clang")
-
     # A git checkout has no generated M2/configure.
     depends_on("autoconf", type="build", when="@develop")
     depends_on("automake", type="build", when="@develop")
