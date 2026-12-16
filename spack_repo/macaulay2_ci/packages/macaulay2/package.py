@@ -18,7 +18,8 @@ class Macaulay2(BuiltinMacaulay2):
     """
     CI-only overlay of the builtin macaulay2 package, adding Macaulay2's
     development branch and vendoring the pending upstream fixes noted below.
-    Everything else is inherited from builtin; nothing is duplicated here.
+    Everything else is inherited from builtin; nothing is duplicated here
+    except the develop branch's configure arguments.
     This whole repo goes away once the develop version is upstreamed.
     """
 
@@ -56,19 +57,25 @@ class Macaulay2(BuiltinMacaulay2):
             Executable("./autogen.sh")()
 
     def configure_args(self):
-        args = super().configure_args()
-        if self.spec.satisfies("@develop"):
-            # builtin passes --enable-documentation=download, which fetches
-            # Macaulay2-docs-$(PACKAGE_VERSION).tar.gz.  That tarball is only
-            # built after the corresponding release, so it is missing for a
-            # development snapshot whenever M2/VERSION is ahead of the last
-            # release.  Drop the option and let M2 build the documentation
-            # itself, as it does by default.
-            args = [
-                arg for arg in args if not arg.startswith("--enable-documentation=")
-            ]
-            if self.spec.satisfies("~doc"):
-                args.append("--enable-documentation=no")
+        if not self.spec.satisfies("@develop"):
+            return super().configure_args()
+        # builtin's arguments, less two.  F77=$spack_f77: without the Fortran
+        # dependency spack_f77 is undefined, so builtin's configure_args raises
+        # a NameError and can't be called at all.  And
+        # --enable-documentation=download, which fetches
+        # Macaulay2-docs-$(PACKAGE_VERSION).tar.gz.  That tarball is only
+        # built after the corresponding release, so it is missing for a
+        # development snapshot whenever M2/VERSION is ahead of the last
+        # release.  Drop the option and let M2 build the documentation
+        # itself, as it does by default.
+        args = [
+            "--with-system-libs",
+            "--with-fplll",
+            f"--with-boost-libdir={self.spec['boost'].prefix.lib}",
+            f"CPPFLAGS=-I{self.spec['cddlib'].prefix.include}/cddlib",
+        ]
+        if self.spec.satisfies("~doc"):
+            args.append("--enable-documentation=no")
         return args
 
 
