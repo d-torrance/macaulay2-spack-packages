@@ -46,6 +46,10 @@ class Macaulay2(BuiltinMacaulay2):
     depends_on("automake", type="build", when="@develop")
     depends_on("libtool", type="build", when="@develop")
 
+    # The development branch no longer needs a Fortran compiler (M2#4873), so
+    # narrow builtin's unconditional dependency, withdrawn below, to releases.
+    depends_on("fortran", type="build", when="@:1.26.11")
+
     @when("@develop")
     def autoreconf(self, spec, prefix):
         with working_dir(join_path(self.stage.source_path, "M2")):
@@ -77,3 +81,6 @@ class Macaulay2(BuiltinMacaulay2):
 # once spack-packages#6090 merges, and this then fails loudly with a KeyError:
 # delete it along with the gfan overlay.
 del Macaulay2.patches[Spec("@1.26.06:")]
+
+# Likewise withdraw builtin's unconditional Fortran dependency, narrowed above.
+del Macaulay2.dependencies[Spec()]["fortran"]
