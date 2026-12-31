@@ -76,8 +76,6 @@ runs:
         # Unlike on macOS, no `spack external find`: spack builds everything
         # but the compiler, so the system's other packages don't matter.
         spack compiler find
-        # Both tiers and both specs need the overlay: it changes the release's
-        # dependency graph too (gfan), not just develop's.
         spack repo add spack_repo/macaulay2_ci
         spack mirror add --unsigned \
             --oci-username-variable GHCR_USER \

@@ -17,7 +17,7 @@ def _emacs_submodule(package):
 class Macaulay2(BuiltinMacaulay2):
     """
     CI-only overlay of the builtin macaulay2 package, adding Macaulay2's
-    development branch and vendoring the pending upstream fixes noted below.
+    development branch.
     Everything else is inherited from builtin; nothing is duplicated here
     except the develop branch's configure arguments.
     This whole repo goes away once the develop version is upstreamed.
@@ -31,16 +31,6 @@ class Macaulay2(BuiltinMacaulay2):
 
     variant("doc", default=True, when="@develop",
             description="build the documentation (adds hours to the build)")
-
-    # Both the release and the development branch want gfan 0.8, which the
-    # overlay in ../gfan supplies until spack-packages#6090 merges.  This
-    # constraint is what selects it: 0.8beta is a prerelease, so a bare `gfan`
-    # concretizes to builtin's 0.6.2 instead, and 0.6.2 doesn't build on macOS
-    # at all.  ("@1.26.06:" covers develop too -- spack sorts branch versions
-    # above numeric ones.)  It also keeps the two tiers in step: the deps job
-    # adds this repo unconditionally, so if a build job didn't, the two would
-    # concretize gfan differently and miss the build cache.
-    depends_on("gfan@0.8beta:", type=("build", "run"), when="@1.26.06:")
 
     # A git checkout has no generated M2/configure.
     depends_on("autoconf", type="build", when="@develop")
@@ -79,15 +69,7 @@ class Macaulay2(BuiltinMacaulay2):
         return args
 
 
-# Drop builtin's allow-older-gfan.patch, which only lets M2 accept gfan older
-# than the 0.8beta required above.  Its condition, "@1.26.06:", takes in
-# develop as well (spack sorts branch versions above numeric ones), and there
-# it would fail outright: it edits M2/configure, which a git checkout doesn't
-# have.  There is no directive for withdrawing an inherited patch, but a
-# subclass gets its own copy of the patches dict.  Builtin drops the patch
-# once spack-packages#6090 merges, and this then fails loudly with a KeyError:
-# delete it along with the gfan overlay.
-del Macaulay2.patches[Spec("@1.26.06:")]
-
-# Likewise withdraw builtin's unconditional Fortran dependency, narrowed above.
+# Withdraw builtin's unconditional Fortran dependency, narrowed above.  There
+# is no directive for withdrawing an inherited dependency, but a subclass gets
+# its own copy of the dependencies dict.
 del Macaulay2.dependencies[Spec()]["fortran"]

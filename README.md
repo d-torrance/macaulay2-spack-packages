@@ -84,11 +84,8 @@ all.  For prebuilt binaries, use [spack's own signed build
 cache](https://spack.readthedocs.io/en/latest/binary_caches.html) instead.
 
 Every job builds both the latest release and Macaulay2's `development`
-branch.  The package recipes left here, in [`spack_repo/macaulay2_ci`](spack_repo/macaulay2_ci), are small overlays
-that subclass the builtin ones and add what CI needs ahead of upstream: a
-`develop` version of `macaulay2`, which builtin has no reason to carry, plus
-a fix not yet upstream: a `gfan` that builds on macOS ([spack-packages#6090]).
-Each is meant to be deleted the moment upstream can do without it; once
-they're all gone this repo will contain nothing but CI.
-
-[spack-packages#6090]: https://github.com/spack/spack-packages/pull/6090
+branch.  The package recipe left here, in [`spack_repo/macaulay2_ci`](spack_repo/macaulay2_ci), is a small overlay
+that subclasses the builtin one and adds what CI needs ahead of upstream: a
+`develop` version of `macaulay2`, which builtin has no reason to carry.  It
+is meant to be deleted the moment upstream can do without it; once it's gone
+this repo will contain nothing but CI.
