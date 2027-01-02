@@ -13,12 +13,13 @@ concurrency:
 env:
   MIRROR: oci://ghcr.io/${{ github.repository_owner }}/macaulay2-spack-cache
   # Packages that tune themselves to the CPU they're built on, whatever
-  # spack's target says: ntl's NATIVE=on adds -march=native, and msolve's
-  # AX_EXT asks CPUID and adds -mavx512f and friends.  That's right for
-  # spack, but GitHub's x86 runners mix CPUs with and without AVX-512, and
-  # one of these built on an AVX-512 runner dies with "Illegal instruction"
-  # on the rest.  Built without AVX-512, it runs on both.
-  CPU_TUNED: ntl msolve
+  # spack's target says: givaro, nauty, and ntl add -march=native, flint adds
+  # -march for the CPU it detects, and msolve's AX_EXT asks CPUID and adds
+  # -mavx512f and friends.  That's right for spack, but GitHub's x86 runners
+  # mix CPUs with and without AVX-512, and one of these built on an AVX-512
+  # runner dies with "Illegal instruction" on the rest.  Built without
+  # AVX-512, it runs on both.
+  CPU_TUNED: flint givaro msolve nauty ntl
 
 jobs:
   # Every job below must concretize to the same dependency hashes or the build
