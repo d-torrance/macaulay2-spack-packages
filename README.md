@@ -58,9 +58,9 @@ Rather than duplicating that documentation here, we recommend consulting the Spa
 
 It exists to make sure the spack *builds* keep working.  Every Tuesday (and on
 demand), [the workflow](.github/workflows/build.yml) installs Macaulay2 from
-scratch on AlmaLinux 8, 9 and 10, Ubuntu 22.04, 24.04 and 26.04, and Fedora 45
-— spanning gcc 8 through 16 — plus Fedora 45 with clang, Ubuntu 24.04 on
-`aarch64`, and macOS on Apple silicon.
+scratch on AlmaLinux 8, 9, and 10 and Ubuntu 22.04, 24.04, and 26.04, spanning
+gcc 8 through 16, plus Ubuntu 26.04 with clang, Ubuntu 24.04 on `aarch64`, and
+macOS on Apple silicon.
 It then runs [`smoke-test.m2`](smoke-test.m2) to check that the resulting
 Macaulay2 can actually find and run the external programs spack installed with
 it.  The development build also generates the documentation, which runs every

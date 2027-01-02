@@ -68,26 +68,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Stock distribution images, spanning gcc 8 through 16: AlmaLinux 8, 9
-        # and 10 have gcc 8, 11 and 14, Ubuntu 22.04, 24.04 and 26.04 have 11,
-        # 13 and 15, and Fedora 45 has 16.  Fedora is pinned rather than
-        # :latest so that a new release shows up as a change here, not as a
-        # mysterious rebuild of every dependency.
+        # Stock distribution images, spanning gcc 8 through 16: AlmaLinux 8, 9,
+        # and 10 have gcc 8, 11, and 14, and Ubuntu 22.04, 24.04, and 26.04
+        # have 11, 13, and 15.  Ubuntu 26.04 also packages a prerelease of 16.
         platform:
-          - {name: almalinux8,     image: "almalinux:8",  runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: almalinux9,     image: "almalinux:9",  runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: almalinux10,    image: "almalinux:10", runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: ubuntu22.04,    image: "ubuntu:22.04", runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: ubuntu24.04,    image: "ubuntu:24.04", runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: ubuntu26.04,    image: "ubuntu:26.04", runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: fedora45,       image: "fedora:45",    runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: almalinux8,        image: "almalinux:8",  runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: almalinux9,        image: "almalinux:9",  runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: almalinux10,       image: "almalinux:10", runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: ubuntu22.04,       image: "ubuntu:22.04", runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: ubuntu24.04,       image: "ubuntu:24.04", runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: ubuntu26.04,       image: "ubuntu:26.04", runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: ubuntu26.04-gcc16, image: "ubuntu:26.04", runner: ubuntu-latest,    target: x86_64_v3, compiler: gcc-16}
           # clang for C and C++, gfortran for Fortran -- the Linux counterpart
           # of macOS's apple-clang/gfortran mix, but against libstdc++ rather
           # than libc++.
-          - {name: fedora45-clang, image: "fedora:45",    runner: ubuntu-latest,    target: x86_64_v3, compiler: clang}
+          - {name: ubuntu26.04-clang, image: "ubuntu:26.04", runner: ubuntu-latest,    target: x86_64_v3, compiler: clang}
           # Same distribution and compiler as the x86_64 24.04 entry above, so
           # that a failure here points at the architecture and nothing else.
-          - {name: ubuntu24.04,    image: "ubuntu:24.04", runner: ubuntu-24.04-arm, target: aarch64}
+          - {name: ubuntu24.04,       image: "ubuntu:24.04", runner: ubuntu-24.04-arm, target: aarch64}
     steps:
       - uses: actions/checkout@v5
 
@@ -168,20 +166,20 @@ jobs:
       matrix:
         # The same platforms as the deps job, entry for entry.
         platform:
-          - {name: almalinux8,     image: "almalinux:8",  runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: almalinux9,     image: "almalinux:9",  runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: almalinux10,    image: "almalinux:10", runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: ubuntu22.04,    image: "ubuntu:22.04", runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: ubuntu24.04,    image: "ubuntu:24.04", runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: ubuntu26.04,    image: "ubuntu:26.04", runner: ubuntu-latest,    target: x86_64_v3}
-          - {name: fedora45,       image: "fedora:45",    runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: almalinux8,        image: "almalinux:8",  runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: almalinux9,        image: "almalinux:9",  runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: almalinux10,       image: "almalinux:10", runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: ubuntu22.04,       image: "ubuntu:22.04", runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: ubuntu24.04,       image: "ubuntu:24.04", runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: ubuntu26.04,       image: "ubuntu:26.04", runner: ubuntu-latest,    target: x86_64_v3}
+          - {name: ubuntu26.04-gcc16, image: "ubuntu:26.04", runner: ubuntu-latest,    target: x86_64_v3, compiler: gcc-16}
           # clang for C and C++, gfortran for Fortran -- the Linux counterpart
           # of macOS's apple-clang/gfortran mix, but against libstdc++ rather
           # than libc++.
-          - {name: fedora45-clang, image: "fedora:45",    runner: ubuntu-latest,    target: x86_64_v3, compiler: clang}
+          - {name: ubuntu26.04-clang, image: "ubuntu:26.04", runner: ubuntu-latest,    target: x86_64_v3, compiler: clang}
           # Same distribution and compiler as the x86_64 24.04 entry above, so
           # that a failure here points at the architecture and nothing else.
-          - {name: ubuntu24.04,    image: "ubuntu:24.04", runner: ubuntu-24.04-arm, target: aarch64}
+          - {name: ubuntu24.04,       image: "ubuntu:24.04", runner: ubuntu-24.04-arm, target: aarch64}
         spec:
           # The release build takes builtin's --enable-documentation=download,
           # so it generates no examples; the development build has no docs to
