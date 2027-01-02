@@ -16,11 +16,12 @@ Macaulay2 spack builds
 
 ## Installing Macaulay2
 
-The `macaulay2` package landed in the builtin repository in August 2026, which
-is after `spack-packages`' most recent tagged release (`v2026.06.0`, June
-2026); several of Macaulay2's dependencies have picked up build fixes since
-then as well.  So until the next release, point the builtin repo at its
-`develop` branch by adding the following to `~/.spack/repos.yaml`:
+The `macaulay2` package landed in the builtin repository in August 2026, but
+spack 1.2 uses the `releases/v2026.06` branch of `spack-packages` by default,
+which predates it; several of Macaulay2's dependencies have picked up build
+fixes since then as well.  So until spack's default moves to a newer release,
+point the builtin repo at its `develop` branch, which is what we test here, by
+adding the following to `~/.spack/repos.yaml`:
 
 ```yaml
 repos:
