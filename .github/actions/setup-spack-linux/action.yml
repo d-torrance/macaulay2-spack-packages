@@ -24,36 +24,39 @@ inputs:
     required: true
   compiler:
     description: >
-      gcc, or clang to build C and C++ with the distribution's clang instead.
-      Fortran comes from gfortran either way.
+      gcc for the distribution's default gcc, gcc-16 for its gcc 16 packages,
+      or clang to build C and C++ with its clang and Fortran with its default
+      gfortran.
     default: gcc
 
 runs:
   using: composite
   steps:
     # What spack's own images install, less what only spack's maintainers
-    # need (mercurial, subversion, boto3, ...), plus Python's headers: spack
-    # builds its clingo solver from source when its bootstrap cache has none
-    # for the system Python, as for Fedora 45's 3.15.  The image has no git
-    # yet when actions/checkout runs, so the workspace comes down as a tarball
-    # rather than a clone -- nothing here needs its history.
+    # need (mercurial, subversion, boto3, ...).  The image has no git yet when
+    # actions/checkout runs, so the workspace comes down as a tarball rather
+    # than a clone -- nothing here needs its history.
     - name: Install spack's prerequisites
       shell: bash
       run: |
-        clang=
+        compiler=
         if command -v apt-get > /dev/null
         then
-          [ "${{ inputs.compiler }}" = clang ] && clang="clang libomp-dev"
+          case "${{ inputs.compiler }}" in
+            # m4 links with -rtlib=compiler-rt when built with clang.
+            clang) compiler="clang libclang-rt-dev libomp-dev" ;;
+            gcc-16) compiler="gcc-16 g++-16 gfortran-16" ;;
+          esac
           export DEBIAN_FRONTEND=noninteractive
           apt-get -yqq update
           apt-get -yqq install --no-install-recommends \
               bzip2 ca-certificates curl file g++ gcc gfortran git make patch \
-              python3 python3-dev unzip xz-utils zstd $clang
+              python3 unzip xz-utils zstd $compiler
         else
-          [ "${{ inputs.compiler }}" = clang ] && clang="clang libomp-devel"
+          [ "${{ inputs.compiler }}" = clang ] && compiler="clang libomp-devel"
           dnf install -y \
               bzip2 diffutils file findutils gcc gcc-c++ gcc-gfortran git gzip \
-              hostname make patch python3 python3-devel tar unzip xz zstd $clang
+              hostname make patch python3 tar unzip xz zstd $compiler
         fi
 
     - name: Install spack
@@ -85,9 +88,15 @@ runs:
         # deps job and the build jobs could disagree and silently miss the
         # cache.
         spack config add "packages:all:target:[${{ inputs.target }}]"
-        if [ "${{ inputs.compiler }}" = clang ]
-        then
-          spack config add "packages:c:require:[llvm]"
-          spack config add "packages:cxx:require:[llvm]"
-          spack config add "packages:fortran:require:[gcc]"
-        fi
+        case "${{ inputs.compiler }}" in
+          clang)
+            spack config add "packages:c:require:[llvm]"
+            spack config add "packages:cxx:require:[llvm]"
+            spack config add "packages:fortran:require:[gcc]"
+            ;;
+          gcc-16)
+            spack config add "packages:c:require:[gcc@16]"
+            spack config add "packages:cxx:require:[gcc@16]"
+            spack config add "packages:fortran:require:[gcc@16]"
+            ;;
+        esac
