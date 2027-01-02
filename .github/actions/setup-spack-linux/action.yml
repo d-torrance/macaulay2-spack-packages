@@ -43,7 +43,8 @@ runs:
         if command -v apt-get > /dev/null
         then
           case "${{ inputs.compiler }}" in
-            clang) compiler="clang libomp-dev" ;;
+            # m4 links with -rtlib=compiler-rt when built with clang.
+            clang) compiler="clang libclang-rt-dev libomp-dev" ;;
             gcc-16) compiler="gcc-16 g++-16 gfortran-16" ;;
           esac
           export DEBIAN_FRONTEND=noninteractive
