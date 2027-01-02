@@ -8,9 +8,7 @@ from spack.package import *
 
 
 def _emacs_submodule(package):
-    # --with-system-libs makes the library submodules (bdwgc, flint, givaro,
-    # googletest, ...) unnecessary.  autogen.sh only needs M2.el, and cloning
-    # the rest would add several hundred megabytes to every CI run.
+    # The other submodules are all libraries that spack provides.
     return ["M2/Macaulay2/editors/emacs"]
 
 
@@ -25,8 +23,6 @@ class Macaulay2(BuiltinMacaulay2):
 
     git = "https://github.com/Macaulay2/M2.git"
 
-    # M2's development branch.  Note the repository's *default* branch is
-    # "stable", not "development", and there is no "master".
     version("develop", branch="development", submodules=_emacs_submodule)
 
     variant("doc", default=True, when="@develop",
@@ -37,8 +33,7 @@ class Macaulay2(BuiltinMacaulay2):
     depends_on("automake", type="build", when="@develop")
     depends_on("libtool", type="build", when="@develop")
 
-    # The development branch no longer needs a Fortran compiler (M2#4873), so
-    # narrow builtin's unconditional dependency, withdrawn below, to releases.
+    # Replaces builtin's unconditional dependency, which is deleted below.
     depends_on("fortran", type="build", when="@:1.26.11")
 
     @when("@develop")
@@ -49,15 +44,10 @@ class Macaulay2(BuiltinMacaulay2):
     def configure_args(self):
         if not self.spec.satisfies("@develop"):
             return super().configure_args()
-        # builtin's arguments, less two.  F77=$spack_f77: without the Fortran
-        # dependency spack_f77 is undefined, so builtin's configure_args raises
-        # a NameError and can't be called at all.  And
-        # --enable-documentation=download, which fetches
-        # Macaulay2-docs-$(PACKAGE_VERSION).tar.gz.  That tarball is only
-        # built after the corresponding release, so it is missing for a
-        # development snapshot whenever M2/VERSION is ahead of the last
-        # release.  Drop the option and let M2 build the documentation
-        # itself, as it does by default.
+        # super() can't be used here: it needs spack_f77, which is undefined
+        # without a Fortran dependency.  --enable-documentation=download is
+        # left out because the documentation tarball for a version doesn't
+        # exist until after its release.
         args = [
             "--with-system-libs",
             "--with-fplll",
@@ -69,7 +59,6 @@ class Macaulay2(BuiltinMacaulay2):
         return args
 
 
-# Withdraw builtin's unconditional Fortran dependency, narrowed above.  There
-# is no directive for withdrawing an inherited dependency, but a subclass gets
-# its own copy of the dependencies dict.
+# No directive removes an inherited dependency.  This is safe because a
+# subclass gets its own copy of the dependencies dict.
 del Macaulay2.dependencies[Spec()]["fortran"]
